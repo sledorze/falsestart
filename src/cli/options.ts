@@ -14,6 +14,8 @@ import type { FreezeMode } from '../freezing/index.ts'
 import { FREEZE_MODES } from '../freezing/index.ts'
 import type { AgentId, FailurePolicy } from '../hook/index.ts'
 import { AGENTS, FAILURE_POLICIES } from '../hook/index.ts'
+import type { CalibrateOptions } from './calibrate.ts'
+import { parseCalibrateArguments } from './calibrate.ts'
 
 /** Where rules live when the caller does not say. */
 export const DEFAULT_RULES_DIRECTORY = '.falsestart/rules'
@@ -62,6 +64,7 @@ interface Freezing {
 }
 
 export type Options =
+  | CalibrateOptions
   | { readonly _tag: 'Help'; readonly text: string }
   | { readonly _tag: 'Invalid'; readonly problem: string }
   | { readonly _tag: 'Version' }
@@ -145,6 +148,8 @@ Claude Code by default; see --agent.
 
 Usage:
   falsestart [--rules <dir>]
+  falsestart scan [options] <path>...    see falsestart scan --help
+  falsestart calibrate [options]         see falsestart calibrate --help
 
 Options:
   --rules <dir>   Directory of ast-grep rule documents, searched recursively.
@@ -335,6 +340,12 @@ const isFailurePolicy = (value: string): value is FailurePolicy => FAILURE_POLIC
 const isAgent = (value: string): value is AgentId => AGENTS.some((id) => id === value)
 
 export const parseArguments = (args: readonly string[]): Options => {
+  // Ahead of the help check, so `calibrate --help` prints calibrate's usage rather than the hook's,
+  // and ahead of everything else, so none of the hook's flags leak into a command that reads none.
+  if (args[0] === 'calibrate') {
+    return parseCalibrateArguments(args.slice(1))
+  }
+
   if (args.includes('--help') || args.includes('-h')) {
     // `scan` has its own flags and its own exit codes, and printing the hook's usage for it
     // documented neither. A reader asking a command for its usage and being handed a different

@@ -1,0 +1,8 @@
+{
+  "refs": [
+    {
+      "hash": "335c2239bf07945348d7c1b3103bfbe16c451a270f1e378662a9ce8970123c71",
+      "target": "./writing-a-refinement.md"
+    }
+  ]
+}

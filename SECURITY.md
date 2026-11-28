@@ -11,7 +11,12 @@ open a public issue for anything exploitable.
 Worth knowing before you trust it:
 
 - It reads the content a tool call is about to write and matches it against ast-grep rules. It never
-  writes to your files.
+  writes to your files. The one exception is `falsestart calibrate --write`, which writes a
+  measurement `.yml` under a refinement's `measurements/` directory — never inside `node_modules`,
+  and never over a file that is not already a measurement.
+- `falsestart calibrate` sends every example of every refinement it measures to the `--endpoint`
+  you name, over HTTP. It is the only command that opens a network connection; the hook and `scan`
+  never do. Point it at a server you trust, since the examples are what it receives.
 - It imports your `falsestart.config.{ts,mts,js,mjs}` to read it, which **executes that file**. A
   config is code; treat one you did not write as you would any other dependency.
 - With the freeze on (the default) the bytes that execute are the bytes committed at the ref, for

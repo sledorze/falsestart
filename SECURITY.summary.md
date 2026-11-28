@@ -4,7 +4,11 @@
 exploitable.
 
 **What the tool executes.** It reads the content a tool call is about to write and matches it against
-ast-grep rules; it never writes to your files. It **imports** your `falsestart.config.*`, so a config
+ast-grep rules; it never writes to your files, except `falsestart calibrate --write`, which writes a
+measurement `.yml` under a refinement's `measurements/` — never inside `node_modules`, never over a
+non-measurement. `calibrate` is the only command that opens a network connection: it sends every
+example it measures over HTTP to the `--endpoint` you name, so point it at a server you trust; the
+hook and `scan` never connect. It **imports** your `falsestart.config.*`, so a config
 is code — with the freeze on, the bytes that execute are the ones committed at the ref, imported from
 a `data:` URL, and the file on disk is never opened. That is a claim about which bytes execute and
 nothing more. `--rules pkg:` loads rule documents from an installed package: data, but they decide

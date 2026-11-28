@@ -239,7 +239,7 @@ still judges one file at a time. It is a wider view of each file, not a view of 
 
 ## How the code is divided
 
-Seven areas, each presenting a small entry point that the rest of the codebase and these documents
+Eight areas, each presenting a small entry point that the rest of the codebase and these documents
 cite. Areas are separated by _what they are allowed to know_:
 
 | Area                                    | Knows about                                                                         |
@@ -251,6 +251,7 @@ cite. Areas are separated by _what they are allowed to know_:
 | [`freezing/`](../src/freezing/index.ts) | What a git ref committed. Not processes: it parses git's plumbing output.           |
 | [`cli/`](../src/cli/index.ts)           | What the command line asked for.                                                    |
 | [`testing/`](../src/testing/index.ts)   | Helpers a consumer uses to test their own rules.                                    |
+| [`refining/`](../src/refining/index.ts) | Refinements, their labelled examples, and the `/v1/systemone` protocol.             |
 
 `hook/` and `scanning/` are the two adapters, and they are separate because their failure modes
 are opposite. The hook answers before a write lands and fails OPEN by default, and says so as a
@@ -258,6 +259,15 @@ policy the caller can invert — a typo in a rule file must not hold every write
 unless the repository asks for that. A scan is a gate, and must fail CLOSED — one that cannot run has
 to stop, or it passes everything while looking healthy. Same rules underneath, contrary
 policies above, which is exactly the kind of thing that goes wrong when one module tries to be both.
+
+`refining/` is the one area that reaches a network, and it is reached only from `calibrate`: nothing
+in `hook/` or `scanning/` imports it, so the judging path is the one it was before refinements
+existed. A judgement a pattern cannot make is asked of a decision model, which is probabilistic,
+remote and version-dependent — the three properties the rest of this design keeps off the path
+that runs before every tool call. So a refinement arrives MEASURED first: its examples are scored
+against a named model on a named machine and the numbers are stored beside it, digest-stamped,
+before anything is allowed to act on an answer. It speaks a protocol rather than naming a model,
+so which model, under which licence, on which hardware, stays the repository's choice.
 
 Only [`cli.ts`](../src/cli.ts) knows a process exists — of the code that ships. `freezing/` is the
 sharpest case of that split: it decides everything about what a git ref committed and spawns
