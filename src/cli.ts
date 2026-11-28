@@ -6,11 +6,14 @@
  * them to the process, and is deliberately the only place that names a runtime or a process.
  */
 import { spawnSync } from 'node:child_process'
+import { arch, cpus, platform as osPlatform, totalmem } from 'node:os'
 import { basename } from 'node:path'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { NodeFileSystem, NodePath, NodeRuntime, NodeStdio } from '@effect/platform-node'
 import { Data, Effect, FileSystem, Layer, Path, Stdio, Stream } from 'effect'
+import { FetchHttpClient } from 'effect/unstable/http'
+import { runCalibration } from './refining/index.ts'
 import {
   DEFAULT_FREEZE_REF,
   DEFAULT_RULES_DIRECTORY,
@@ -119,6 +122,9 @@ const PACKAGED_RULES_ROOT: string = fileURLToPath(new URL('../rules', import.met
  * have put the package somewhere else entirely. `--doctor` checks the file is there before printing
  * it, which is what makes this safe to compute for an installation that predates shipping it.
  */
+/** The refinements falsestart ships, beside `rules/` and anchored the same way. */
+const PACKAGED_REFINEMENTS_ROOT: string = fileURLToPath(new URL('../refinements', import.meta.url))
+
 const CHANGELOG_PATH: string = fileURLToPath(new URL('../CHANGELOG.md', import.meta.url))
 
 /**
@@ -383,7 +389,14 @@ const program = Effect.gen(function* () {
    * with an empty stdout, which is the one answer `falsestart --list-rules > rules.json` cannot
    * tell from success, and made two spellings of the same refused combination disagree.
    */
-  const brokenCode = args[0] === 'scan' ? ScanExit.Broken : args.includes('--list-rules') ? 1 : mayDenyOnNonZero ? 0 : 1
+  const brokenCode =
+    args[0] === 'scan' || args[0] === 'calibrate'
+      ? ScanExit.Broken
+      : args.includes('--list-rules')
+        ? 1
+        : mayDenyOnNonZero
+          ? 0
+          : 1
 
   if (options._tag === 'Help') {
     return yield* write(`${options.text}\n`, stdio.stdout())
@@ -398,6 +411,38 @@ const program = Effect.gen(function* () {
     // misconfiguration is visible rather than silently running some other rule set.
     yield* write(`falsestart: ${options.problem}\n`, stdio.stderr())
     return yield* new Exit({ code: brokenCode })
+  }
+
+  /**
+   * `calibrate` reads no hook payload and no rules, so it leaves before anything below resolves
+   * either. The HTTP client is provided here and nowhere else: no other mode can reach a network.
+   */
+  if (options._tag === 'Calibrate') {
+    const machine = {
+      arch: arch(),
+      cpu: cpus()[0]?.model ?? 'unknown cpu',
+      memoryGb: Math.round(totalmem() / 2 ** 30),
+      platform: osPlatform(),
+    }
+    const outcome = yield* Effect.result(
+      runCalibration({
+        device: options.device,
+        endpoint: options.endpoint,
+        falsestart: VERSION,
+        label: options.label,
+        list: options.list,
+        machine,
+        measuredAt: new Date().toISOString(),
+        only: options.only,
+        root: options.refinements ?? PACKAGED_REFINEMENTS_ROOT,
+        write: options.write,
+      }).pipe(Effect.provide(FetchHttpClient.layer)),
+    )
+    if (outcome._tag === 'Failure') {
+      yield* write(`falsestart calibrate: ${outcome.failure.reason}\n`, stdio.stderr())
+      return yield* new Exit({ code: ScanExit.Broken })
+    }
+    return yield* write(outcome.success, stdio.stdout())
   }
 
   /**

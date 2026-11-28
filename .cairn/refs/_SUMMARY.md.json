@@ -1,11 +1,11 @@
 {
   "refs": [
     {
-      "hash": "0bbc91aa75f32522a51d47a37b47c74e36a063c4bafd9d6fb836ce5cbbe8e614",
+      "hash": "95ad4ab5c6cb2088db4f3379a0578c2bb1d50948ea283065bbdfc0962a32385a",
       "target": "./README.md"
     },
     {
-      "hash": "a0eb6f8e48e67320aa3fc5eabad9bf6bab6055a74fd632d4755f10830bcbeb43",
+      "hash": "9bcea471e30654227acef49b826b3ff9f43bb65d7f1ed8a33f12e53f32c3f517",
       "target": "./README.summary.md"
     },
     {
@@ -21,11 +21,11 @@
       "target": "./CONTRIBUTING.md"
     },
     {
-      "hash": "5f95029f826bd97bc04950532a669472eae3123c84da954d9d87feba26cf22a8",
+      "hash": "12ca4d8c6bb1f79e89641bee98f88900e33c8c8d4606afda40870e23f2c0c650",
       "target": "./SECURITY.md"
     },
     {
-      "hash": "4a2821edb9b2682791f22286daee4c57a78d6be3a0fe4746bc9470f9a8b97977",
+      "hash": "0ace213f1c1f480a42c1ebdb3aef265640667b8a46d4d0da38f85c5fd28983a5",
       "target": "./SECURITY.summary.md"
     },
     {
@@ -37,7 +37,7 @@
       "target": "./CLAUDE.md"
     },
     {
-      "hash": "f9d5eeae7f090749ad5976740d5daa69e7f9f58723dce77d462fc49ac84b2948",
+      "hash": "409266920aa53227dd6dd547138d7b01a9dd34e9c13bd50fdb276f663788b189",
       "target": "./docs/_SUMMARY.md"
     }
   ]

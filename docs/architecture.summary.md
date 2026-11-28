@@ -69,11 +69,14 @@ while the only thing a config may change about a rule is `files`/`ignores` and n
 the matcher. `falsestart scan` answers the corpus-shaped question as far as whole files on disk —
 still one file at a time.
 
-**Seven areas, separated by what each may know:** `checking/` (rule documents and source text),
+**Eight areas, separated by what each may know:** `checking/` (rule documents and source text),
 `config/` (a repo's overrides), `hook/` (the agent protocol), `scanning/` (the filesystem: paths in,
 a report out), `freezing/` (what a git ref committed, parsed from git's plumbing output — it spawns
 nothing), `cli/` (the command line), `testing/`
-(helpers for testing your own rules). `hook/` and `scanning/` are the two adapters and are separate
+(helpers for testing your own rules), `refining/` (refinements, their labelled examples and the
+`/v1/systemone` protocol — the one area that reaches a network, imported by nothing on the judging
+path, so a refinement arrives MEASURED on a named model and machine before anything may act on an
+answer, and speaks a protocol rather than naming a model). `hook/` and `scanning/` are the two adapters and are separate
 because their policies are opposite: the hook fails OPEN, since a broken rule must not hold every
 write hostage, while a scan is a gate and fails CLOSED, since one that cannot run passes everything
 while looking healthy. Only `cli.ts` knows a process exists among the code that ships;

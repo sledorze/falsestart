@@ -1028,6 +1028,10 @@ under `node_modules` is not: the next install undoes it.
 
 ## Writing a rule
 
+A rule checks syntax. When the answer depends on what the code _means_, such as whether an event
+names a business fact or an error message says what to do, no pattern will get it right without
+also flagging correct code. Write a [refinement](./writing-a-refinement.md) for those instead.
+
 A rule is an [ast-grep](https://ast-grep.github.io) rule document. `id`, `language`, and `rule` are
 required; `message`, `severity`, `files`, `ignores`, `constraints`, and `utils` are optional.
 

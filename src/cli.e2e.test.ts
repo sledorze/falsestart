@@ -1956,3 +1956,52 @@ layer(Layer.mergeAll(spawnerLayer, Built), { timeout: 120_000 })('the Copilot co
     ),
   )
 })
+
+/**
+ * `calibrate`, through the real bundle: that it is reachable, that its refusals exit 2 like a
+ * gate's, and that `--list` finds the refinements the package ships from wherever the bundle is.
+ * Measuring against a model is covered against a real server in `refining/calibrate.test.ts`; a
+ * model server is not something an e2e suite can assume.
+ */
+layer(Layer.mergeAll(spawnerLayer, Built), { timeout: 120_000 })('falsestart calibrate', (it) => {
+  it.effect('prints its own usage and exits 0', () =>
+    Effect.gen(function* () {
+      const result = yield* runCliRaw(['calibrate', '--help'], '')
+
+      expect(result.exitCode).toBe(0)
+      expect(result.stdout).toMatch(/^falsestart calibrate — measure a decision model/)
+    }),
+  )
+
+  it.effect('refuses a run with no endpoint with exit 2 and the reason on stderr', () =>
+    Effect.gen(function* () {
+      const result = yield* runCliRaw(['calibrate'], '')
+
+      expect(result).toEqual({
+        exitCode: 2,
+        stderr: 'falsestart: calibrate needs --endpoint <url> (or --list)\n',
+        stdout: '',
+      })
+    }),
+  )
+
+  it.effect('lists the measurements stored with the refinements it ships', () =>
+    Effect.gen(function* () {
+      const result = yield* runCliRaw(['calibrate', '--list'], '')
+
+      expect(result.exitCode).toBe(0)
+      expect(result.stdout).toContain('events-not-crud — Event-sourcing events name a business fact')
+      expect(result.stdout).not.toContain('different example set')
+    }),
+  )
+
+  it.effect('exits 2 naming the server when nothing answers at the endpoint', () =>
+    Effect.gen(function* () {
+      const result = yield* runCliRaw(['calibrate', '--endpoint', 'http://127.0.0.1:9'], '')
+
+      expect(result.exitCode).toBe(2)
+      expect(result.stderr).toMatch(/^falsestart calibrate: http:\/\/127\.0\.0\.1:9: request failed/)
+      expect(result.stdout).toBe('')
+    }),
+  )
+})

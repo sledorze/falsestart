@@ -16,8 +16,10 @@ Every flag, export and shipped rule. For why any of it is shaped this way see
 
 The behaviour described here is decided by [the argument parser](../src/cli/options.ts),
 [the decision path](../src/hook/decide.ts), [the diagnostic](../src/hook/doctor.ts),
-[the freeze](../src/freezing/freeze.ts), [rule scoping](../src/checking/scope.ts) and
-[per-repo configuration](../src/config/config.ts).
+[the freeze](../src/freezing/freeze.ts), [rule scoping](../src/checking/scope.ts),
+[per-repo configuration](../src/config/config.ts), and — for refinements —
+[the calibrate arguments](../src/cli/calibrate.ts), [the refinement format](../src/refining/refinement.ts),
+[the /v1/systemone client](../src/refining/judge.ts) and [the scoring](../src/refining/measure.ts).
 
 ## Command line
 
@@ -715,6 +717,125 @@ for them: banning `new Widget({ id, size })` would contradict `prefer-smart-cons
 recommends exactly that. The construct is not the problem, the provenance of its input is, and a
 syntactic matcher cannot tell a decoded value from a raw payload.
 
+## Refinements
+
+A refinement is a judgement a pattern cannot make, asked of a decision model. The one shipped,
+`events-not-crud`, asks whether an event-sourcing event names a business fact
+(`CustomerRelocated`) or a storage operation (`CustomerUpdated`) — a pattern catches the storage
+verbs, but cannot tell `ItemRemovedFromCart` from `ProductDeleted`, nor see a whole-entity snapshot
+behind a domain-sounding name.
+
+Refinements are **optional and measured, and today they are only measured.** Nothing in the hook or
+in `scan` reads them yet, and neither area imports the code that does, so a repository that never
+runs `falsestart calibrate` makes no network call and loads no refinement. The code is bundled into
+the one executable, so it is parsed at start-up like everything else in it; measured interleaved
+against the build before it, `--version` and a judged write did not get measurably slower. What exists is the format and the measurement, so
+the number is written down before anything relies on the answer.
+
+### The refinement directory
+
+Every direct sub-directory of a refinements root that holds a `refinement.yml` is one refinement.
+Nothing registers a kind; adding one is adding a directory. A file or directory without a
+`refinement.yml` beside the others is left alone. falsestart ships its refinements in
+`refinements/` inside the package.
+
+| File             | Holds                                                                                                                                                                                                                   |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `refinement.yml` | `id`, `summary`, one `question` (`type: choice`, `instructions`, `criteria` mapping each option to a description or `null`), the `flag` option that means "breaks the convention", and an optional `prefilter.pattern`. |
+| `examples.yml`   | A list of `{ state, expect, source? }`. `state` is what the model is shown; `expect` must name an option. Both flagged and unflagged cases are required.                                                                |
+| `measurements/`  | One `.yml` per model, machine and device, written by `calibrate --write`. Each records the example set's `sha256` digest, so a measurement of cases that have since changed is reported as such.                        |
+
+Only `choice` questions are accepted: `/v1/systemone` also defines `noul` and `score`, and neither
+has a defined "breaks the convention" answer yet. A question with fewer than two options, a `flag`
+naming no option, a prefilter that does not compile, an `expect` naming no option, or a set with
+only one kind of case is refused when the catalogue loads — and one refinement that will not load
+fails the whole catalogue rather than being skipped.
+
+The prefilter is a deterministic first step, tested against the state: a match flags the case
+without the model. On the shipped examples a storage-verb suffix caught cases every model missed,
+and the combination beat either alone, so the report scores the model with and without it.
+
+### `falsestart calibrate`
+
+Asks a model, over [`/v1/systemone`](https://docs.typesafe.ai/api) — the TypeSafe System One API,
+which `llama-server` also serves from llama.cpp 1.1.0 — every example of every refinement, and
+reports what it is worth on this machine.
+
+| Flag                  | Meaning                                                                                                                                                                                                                                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--endpoint <url>`    | Base URL of the server. Required unless `--list`.                                                                                                                                                                                                                                                |
+| `--label <name>`      | What to call the model in the report and the file name. Defaults to the name the server reports, without its directories.                                                                                                                                                                        |
+| `--device <name>`     | Where the model ran, e.g. `gpu`. Recorded with the numbers, never inferred. Required with `--write`.                                                                                                                                                                                             |
+| `--refinements <dir>` | Read refinements from `<dir>` rather than the shipped ones.                                                                                                                                                                                                                                      |
+| `--only <id>`         | Measure one refinement. An id that is not there is refused, naming the ones that are.                                                                                                                                                                                                            |
+| `--write`             | Also store each measurement under the refinement's `measurements/`, as `<label>--<cpu>--<device>.yml`. Refused for a refinement whose REAL path is inside `node_modules` — a relative path or a symlink does not get round it — and never overwrites a `.yml` that is not already a measurement. |
+| `--list`              | Print the stored measurements, flagging any taken on a different example set, and exit. Takes `--refinements` and `--only`; refuses `--endpoint`, `--label`, `--device` and `--write`.                                                                                                           |
+
+It exits `0` when it measured or listed, and `2` when it could not: a refused argument, a
+refinement that will not load, or a server that fails, gives no answer within 60 seconds, answers
+with something that is not `/v1/systemone`, or returns probabilities that miss an option, fall
+outside [0, 1], or do not sum to one. Calls are made
+one at a time, since concurrency would distort the latency being measured.
+
+Each report gives, for the model alone and with the prefilter:
+
+| Measure           | What it is                                                                                                                                            |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| balanced accuracy | The mean of "caught" and "1 − wrongly flagged", so chance is 0.5 whatever the class balance; with a 95% interval from a seeded, stratified bootstrap. |
+| caught            | The share of cases that break the convention which were flagged. A case is flagged when the flag option's probability is at least 0.5.                |
+| wrongly flagged   | The share of cases that do NOT break it which were flagged anyway — what a hook would block wrongly.                                                  |
+| Brier             | Mean squared distance between the flag probability and the truth: 0 is perfect, 0.25 is a coin. Whether the probabilities mean anything.              |
+| confident (≥0.9)  | How many answers had a probability of at least 0.9 either way, and how many of those were right.                                                      |
+| latency           | p50, p95 (nearest rank) and max per call, in milliseconds.                                                                                            |
+
+Stored figures are rounded to four places and latency to whole milliseconds. The ones shipped for
+`events-not-crud` were taken on an Apple M4 Max with the model on the GPU; latency on other hardware
+is not implied by them, which is why the machine and device are part of the record.
+
+### Running a model, and keeping its numbers
+
+To write a refinement of your own, see [Writing a refinement](./writing-a-refinement.md).
+
+There is nothing to configure: no `falsestart.config.*` key names a refinement, and no setting says
+which files one judges, because neither the hook nor `scan` judges with one yet. What a user does is
+run a model and measure it.
+
+```bash
+llama-server -hf ggml-org/lev-GGUF:Q8_0 -ngl 99 --port 8080
+falsestart calibrate --endpoint http://127.0.0.1:8080 --label lev-Q8_0 --device gpu
+```
+
+- **Name the quantisation.** `-hf <repo>` without `:<quant>` loads Q4_K_M, or the repository's first
+  file when it has none, and `--label` is recorded as given — so an unpinned download stores one
+  model's numbers under another's name.
+- **The device is the `-ngl` you passed.** `-ngl 99` offloads every layer; `-ngl 0` is the CPU.
+  Leaving it out is `auto`, not the CPU.
+- **Models measured here:** [lev](https://huggingface.co/ggml-org/lev-GGUF) (Apache-2.0, Q8_0 4.5 GB;
+  the Q5_K_M measured is not published and was made with
+  `llama-quantize lev-BF16.gguf lev-Q5_K_M.gguf Q5_K_M`) and
+  [OpenJev](https://huggingface.co/ggml-org/OpenJev-GGUF) (CC-BY-NC-4.0, Q4_K_M 19.4 GB, measured
+  without its vision projector: pass `--no-mmproj`).
+
+To store the numbers, copy the shipped refinements out of the package — `--write` refuses
+`node_modules`, and its refusal prints the `cp -R` to run:
+
+```bash
+cp -R node_modules/@sledorze/falsestart/refinements/. ./refinements
+falsestart calibrate --refinements ./refinements --endpoint http://127.0.0.1:8080 \
+  --label lev-Q8_0 --device gpu --write
+falsestart calibrate --refinements ./refinements --list
+```
+
+The `/.` copies the directory's contents: `cp -R …/refinements ./refinements` into a
+`./refinements` that already exists nests the copy one level down, where it is not a refinement
+and is skipped without a word.
+
+The copy does not follow upgrades. Its measurements are stamped with its own examples' digest, so
+`--list` on the copy stays quiet when a newer falsestart ships different examples. The `sha256`
+`--list` prints is the one each measurement was TAKEN on, not the current file's, so comparing two
+listings does not show it either. Compare the files:
+`diff node_modules/@sledorze/falsestart/refinements/events-not-crud/examples.yml refinements/events-not-crud/examples.yml`.
+
 ## Library exports
 
 | Export                      | Kind        | Area     |
@@ -792,6 +913,20 @@ syntactic matcher cannot tell a decoded value from a raw payload.
 | `resolveRulesPath`          | function    | freezing |
 | `isRuleDocument`            | function    | checking |
 | `readRuleDocuments`         | function    | checking |
+| `parseRefinement`           | function    | refining |
+| `parseExamples`             | function    | refining |
+| `loadRefinements`           | function    | refining |
+| `systemOneJudge`            | function    | refining |
+| `judgeAll`                  | function    | refining |
+| `summarise`                 | function    | refining |
+| `parseMeasurement`          | function    | refining |
+| `renderMeasurement`         | function    | refining |
+| `writeMeasurement`          | function    | refining |
+| `runCalibration`            | function    | refining |
+| `RefinementError`           | error class | refining |
+| `JudgeError`                | error class | refining |
+| `MeasurementError`          | error class | refining |
+| `CalibrationError`          | error class | refining |
 
 The extension lists `TYPESCRIPT_EXTENSIONS`, `JAVASCRIPT_EXTENSIONS` and `SOURCE_EXTENSIONS` are
 exported too, with `extensionGlobGroup` to build the `{ts,tsx,…}` alternation from one of them. A
@@ -807,10 +942,12 @@ Types are exported alongside these: `Rule`, `Finding`, `Violation`, `Decision`, 
 `RuleExpectation`, `CaseResult`, `Identified`, `RuleDescription`, `Anchor`, `AnchorResolution`,
 `ClassifyConfigOptions`, `ClassifyRulesOptions`, `ConfigSource`, `Divergence`, `FreezeEvidence`,
 `FreezeInput`, `FreezeMode`, `FreezeOutcome`, `Frozen`, `GitAnswer`, `RulesPath`, `RulesPathOptions`,
-`TreeEntry` and `Absent`.
+`TreeEntry` and `Absent`. From `refining`: `Refinement`, `Question`, `Example`, `ExampleSet`, `Judge`,
+`Verdict`, `SystemOneResponse`, `Judged`, `Metrics`, `Scores`, `Machine`, `Measurement`, `Catalogued` and
+`CalibrationRequest`.
 
 `Options` and `Preset` are **not** exported: `src/index.ts` re-exports the `checking`, `config`,
-`freezing`, `hook`, `scanning` and `testing` entry points, and argument parsing is the CLI's own
+`freezing`, `hook`, `refining`, `scanning` and `testing` entry points, and argument parsing is the CLI's own
 business.
 
 `effect` is a required peer dependency; `@effect/platform-node` is optional, needed only for the

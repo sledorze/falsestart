@@ -39,6 +39,7 @@
     "SECURITY.md",
     "dist",
     "docs",
+    "refinements",
     "rules"
   ],
   "scripts": {

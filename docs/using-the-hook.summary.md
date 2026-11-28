@@ -160,7 +160,8 @@ override REPLACES `files` rather than merging into them, so an extension left ou
 restatement is silently unguarded; `--doctor` names the rule and the extensions dropped, and
 `findNarrowedScopes` exposes the same comparison to a test suite.
 
-Rules are ast-grep documents needing `id`, `language`, and `rule`, optionally `message`,
+A convention decided by meaning rather than syntax is a refinement, not a rule — see
+[Writing a refinement](./writing-a-refinement.md). Rules are ast-grep documents needing `id`, `language`, and `rule`, optionally `message`,
 `severity`, `files`, `ignores`, `constraints`, `utils`. Always scope with `files`, and give every
 rule worked examples of both kinds — the must-not-fire examples are the ones that catch a rule
 turning into a nuisance.
