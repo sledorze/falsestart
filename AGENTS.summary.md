@@ -22,8 +22,8 @@ from a doc) contradicts the rule that documents cite entry points and nothing be
 `checks.freshness` (commit age) is a proxy for the staleness `--refs` already detects from content.
 `refs.scope` is not adopted either — it makes `--refs` quieter, and nothing here is too noisy yet.
 
-**Releases** run on Changesets and are live — `RELEASES_ENABLED` and `NPM_TOKEN` are both set, and
-`0.1.0` was published from `release.yml` with provenance. A user-facing change should carry a
+**Releases** run on Changesets and are live — `RELEASES_ENABLED` is set, the publish authenticates by npm
+trusted publishing (OIDC, no npm token; the trusted publisher is configured on npmjs.com), and `0.1.0` was published from `release.yml` with provenance. A user-facing change should carry a
 changeset written for someone who will never read the PR, and `README.md`/`docs/` count as
 user-facing: they ship inside the package, so a docs fix with no changeset never reaches npm.
 

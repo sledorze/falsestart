@@ -24,7 +24,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-      id-token: write # npm provenance
+      id-token: write # npm trusted publishing (OIDC) and provenance
     steps:
       - uses: actions/checkout@v7
         with:
@@ -34,10 +34,22 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          # Writes the .npmrc that reads NODE_AUTH_TOKEN below. changesets/action v1 wrote one itself
-          # from NPM_TOKEN; v2 removed that, so without this line `changeset publish` has no npm
-          # credentials and fails at the publish step — after the version PR has already merged.
+          # Points npm at the public registry, where the OIDC exchange below happens.
           registry-url: https://registry.npmjs.org
+      # Publishing uses npm TRUSTED PUBLISHING: npm trades this job's OIDC token (`id-token: write`)
+      # for a short-lived publish credential. That works only while npmjs.com lists this repository
+      # and `release.yml` as the package's trusted publisher; this job reads no npm token. A stored
+      # token is no longer an option: npm
+      # caps write tokens at 90 days — the 0.5.0 publish failed with E404 on an expired one, after
+      # its version PR had merged — and from January 2027 a 2FA-bypass token cannot publish at all
+      # (github.blog/changelog/2026-07-08-npm-install-time-security-and-gat-bypass2fa-deprecation).
+      #
+      # It needs npm >= 11.5.1, and Node 22 bundles npm 10. `changeset publish` runs `pnpm publish`,
+      # which hands the upload to the `npm` beside the running `node` (pnpm 10 puts that directory
+      # ahead of PATH). A global install lands in that same directory, so upgrading npm here is
+      # enough. If OIDC fails — a missing or mistyped trusted publisher — npm falls back to the
+      # unset `${NODE_AUTH_TOKEN}` from setup-node's .npmrc, and the error reads as a bad token.
+      - run: npm install --global npm@11.21.2
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
       # v2 renamed `publish` to `publish-script` and reads the GitHub token only from `github-token`:
@@ -48,5 +60,4 @@ jobs:
           publish-script: pnpm release
           github-token: ${{ secrets.RELEASE_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           LEFTHOOK: 0

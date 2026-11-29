@@ -327,7 +327,7 @@ repository is invisible to all of them**, and it is invisible in a way that read
 because the surrounding paragraph is checked and it sits inside the same document.
 
 Three such claims are already here: branch protection and its required set, `RELEASES_ENABLED` and
-`NPM_TOKEN` under the release convention, and which version the registry is currently serving. Each
+the npm trusted-publisher configuration under the release convention, and which version the registry is currently serving. Each
 was true on the day it was written. Two have already gone false and were caught by a person
 noticing, not by a tool — the release paragraph said "two switches away" after both were on, and
 this file said `mutation` "reports rather than blocks" for as long as it took someone to add it to
@@ -349,9 +349,13 @@ Releases are automated via [Changesets](https://github.com/changesets/changesets
 files opens a "Version Packages" PR (bumped `package.json`, generated `CHANGELOG.md`);
 merging that PR publishes to npm, pushes the git tag, and creates a GitHub Release.
 
-**Both switches are on and the pipeline has run.** `RELEASES_ENABLED` is set and `NPM_TOKEN`
-exists; `0.1.0` is on npm, published by `release.yml` from `refs/heads/main` — provable without
-repository access, since the tarball carries SLSA provenance naming that workflow and run. This
+**Both switches are on and the pipeline has run.** `RELEASES_ENABLED` is set. The publish
+authenticates by npm trusted publishing (OIDC) and `release.yml` reads no npm token, so it works only
+while npmjs.com lists this repository and `release.yml` as the package's trusted publisher — a
+setting that lives outside this repository (see the class of claims above). It replaced an
+`NPM_TOKEN` secret after 0.5.0 failed to publish on that token with `E404` once its version PR had
+merged — npm caps write tokens at 90 days. `0.1.0` is on npm, published by `release.yml` from
+`refs/heads/main` — provable without repository access, since the tarball carries SLSA provenance naming that workflow and run. This
 paragraph said "two switches away" for a while after that stopped being true, which is the same
 staleness the documentation convention above exists to catch, in the file a contributor agent
 reads first.
