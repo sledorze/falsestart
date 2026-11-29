@@ -8,9 +8,9 @@
  * Measured in-process, deliberately. Timing the binary folds in ~70ms of Node startup and bundle
  * parse that dwarfs everything and moves with the runtime, hiding the part this code controls.
  *
- * `bench` comes from `@effect/vitest` for consistency with the rest of the suite, though unlike
- * `effect()` and `layer()` it is a plain re-export of vitest's own — there is no Effect-aware
- * benchmark helper, so the Effect has to be run here.
+ * `bench` is vitest's own, taken from the test context — vitest 5 registers benchmarks inside a
+ * test rather than at module level. There is no Effect-aware benchmark helper, so the Effect has to
+ * be run here.
  *
  * `runPromise` throughout, and returned rather than awaited, so vitest owns the scheduling.
  *
@@ -85,12 +85,16 @@ const measured = <Name extends string>(results: BenchStorage<Name>, names: reado
 describe('the path every tool call takes', () => {
   // Most of an agent's calls are Bash/Read/Grep. They must cost nothing.
   it('judgesPayload and appliesTo', async ({ bench }) => {
+    // Bound once, outside the loop. Each access to an imported name goes through a module-export
+    // getter, and on a function this cheap vitest warns the getter itself dominates the reading.
+    const judges = judgesPayload
+    const scopes = appliesTo
     const results = await bench.compare(
       bench('judgesPayload rejects a non-writing tool', () => {
-        judgesPayload(bashPayload)
+        judges(bashPayload)
       }),
       bench('appliesTo scopes one path', () => {
-        appliesTo({ files: ['**/*.{ts,tsx}'], ignores: ['**/*.test.ts'] }, 'src/widget.ts')
+        scopes({ files: ['**/*.{ts,tsx}'], ignores: ['**/*.test.ts'] }, 'src/widget.ts')
       }),
     )
     measured(results, ['judgesPayload rejects a non-writing tool', 'appliesTo scopes one path'])

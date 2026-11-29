@@ -171,7 +171,7 @@ const EXAMPLES: Readonly<Record<string, Example>> = {
     path: 'src/service.test.ts',
   },
   'no-new-promise': {
-    allows: ['const p = Effect.async<number>((resume) => resume(Effect.succeed(1)))'],
+    allows: ['const p = Effect.callback<number>((resume) => resume(Effect.succeed(1)))'],
     catches: ['const p = new Promise((resolve) => resolve(1))'],
   },
   'no-process-env': {
