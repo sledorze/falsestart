@@ -16,7 +16,7 @@ import { Config, Context, Data, Effect, Layer, Schema } from 'effect'
 import { TestClock, TestConsole } from 'effect/testing'
 // `HttpClient` and `HttpClientRequest` live in a subpath the root import does not re-export, so a
 // message naming them was previously unverifiable — the regex below simply did not look for them.
-import { HttpClient, HttpClientRequest } from 'effect/unstable/http'
+import { HttpClient, HttpClientRequest } from 'effect/http'
 import { loadRules } from './checking/loader.ts'
 
 const platform = Layer.mergeAll(NodeFileSystem.layer, NodePath.layer)

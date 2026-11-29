@@ -21,8 +21,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # `engines` claims >=22.13. Testing only one version made that an untested claim; 24 is the
-        # version a new project will actually be on.
+        # `engines` claims >=22.19 (the floor of the bundled @effect/platform-node 4.1). Testing only one
+        # version made that an untested claim; 24 is the version a new project will actually be on.
+        # `22` resolves to the newest 22.x, not the floor — and the value cannot become `22.19`
+        # without renaming the `build-test (22)` check that branch protection requires.
         node: [22, 24]
     steps:
       - uses: actions/checkout@v7

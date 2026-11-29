@@ -163,7 +163,7 @@ if [ -f "$work/reports/mutation/mutation.json" ]; then
   # THE GATE. Stryker's own `break` compares one number for the whole run, so a well-tested file in
   # the same branch pays for an untested one — observed on a pull request that merged green at
   # `All files 71.89` carrying a file at 66.67. `break` is null above and this decides instead.
-  if ! (cd "$repo" && npx tsx scripts/mutation-floor.ts reports/mutation/changed.json "$FLOOR"); then
+  if ! (cd "$repo" && node scripts/mutation-floor.ts reports/mutation/changed.json "$FLOOR"); then
     status=1
   fi
 fi

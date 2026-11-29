@@ -47,6 +47,7 @@
     "no-useless-constructor": "error",
     "no-useless-rename": "error",
     "no-warning-comments": "off",
+    "one-var": ["error", "never"],
     "prefer-destructuring": "off",
     "prefer-named-capture-group": "off",
     "prefer-template": "error",

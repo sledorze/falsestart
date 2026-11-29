@@ -1,7 +1,7 @@
 {
   "refs": [
     {
-      "hash": "8e7c1d461b98d3d88a96c7d53b07285d48638030113aec69332dada1dacf8283",
+      "hash": "4cae3928a5e42219370a837d2197b9a32fbf47d4ac8bb0b9f96d6cbf1fb253dc",
       "target": ".github/workflows/ci.yml"
     },
     {
@@ -9,7 +9,7 @@
       "target": "lefthook.yml"
     },
     {
-      "hash": "764104aebd3bb773cf8fbab1ff5c13b2eae2e1942d3e69f0a6656ec75e86495b",
+      "hash": "849889dbf62247cd1e4fdfc904aae46e8472a2d3d8d397e6d9f0468f9ec69dc2",
       "target": "scripts/mutate-changed.sh"
     },
     {

@@ -11,7 +11,7 @@
  * free of an error channel none of them handles.
  */
 import { Config, Effect, Stream } from 'effect'
-import { ChildProcess, ChildProcessSpawner } from 'effect/unstable/process'
+import { ChildProcess, ChildProcessSpawner } from 'effect/process'
 
 /** What a finished command left behind: both streams joined, because guards assert across the pair. */
 export interface Ran {
@@ -58,8 +58,8 @@ const GIT_LOCATION_VARIABLES = new Set([
  * right way round for a guard against silent corruption.
  */
 const childEnvironment = Effect.gen(function* () {
-  const path = yield* Config.string('PATH').pipe(Config.withDefault(''))
-  const home = yield* Config.string('HOME').pipe(Config.withDefault(''))
+  const path = yield* Config.String('PATH').pipe(Config.withDefault(''))
+  const home = yield* Config.String('HOME').pipe(Config.withDefault(''))
 
   return { HOME: home, PATH: path }
 })

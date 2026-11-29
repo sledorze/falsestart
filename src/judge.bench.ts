@@ -21,7 +21,8 @@
  * actual cost of judging. A benchmark that measures nothing looks exactly like a fast one.
  */
 import { NodeFileSystem, NodePath } from '@effect/platform-node'
-import { bench, describe } from '@effect/vitest'
+import type { BenchStorage } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { Effect, Layer } from 'effect'
 import { checkFile } from './checking/engine.ts'
 import { loadRules } from './checking/loader.ts'
@@ -68,52 +69,80 @@ const oneRule = Effect.runSync(
   parseRule("id: b\nlanguage: tsx\nrule:\n  pattern: $X as any\nfiles:\n  - '**/*.ts'\n", 'bench.yml'),
 )
 
+/**
+ * The benchmark names a group registers, each asserted to have produced a finite mean.
+ *
+ * vitest 5 runs benchmarks from inside a test, which for the first time lets one FAIL — and the
+ * failure this file most needs to catch is the silent one in the header above: a benchmark that
+ * recorded nothing printed `NaNx faster` and exited 0.
+ */
+const measured = <Name extends string>(results: BenchStorage<Name>, names: readonly Name[]) => {
+  for (const name of names) {
+    expect({ finite: Number.isFinite(results.get(name).latency.mean), name }).toStrictEqual({ finite: true, name })
+  }
+}
+
 describe('the path every tool call takes', () => {
   // Most of an agent's calls are Bash/Read/Grep. They must cost nothing.
-  bench('judgesPayload rejects a non-writing tool', () => {
-    judgesPayload(bashPayload)
-  })
-
-  bench('appliesTo scopes one path', () => {
-    appliesTo({ files: ['**/*.{ts,tsx}'], ignores: ['**/*.test.ts'] }, 'src/widget.ts')
+  it('judgesPayload and appliesTo', async ({ bench }) => {
+    const results = await bench.compare(
+      bench('judgesPayload rejects a non-writing tool', () => {
+        judgesPayload(bashPayload)
+      }),
+      bench('appliesTo scopes one path', () => {
+        appliesTo({ files: ['**/*.{ts,tsx}'], ignores: ['**/*.test.ts'] }, 'src/widget.ts')
+      }),
+    )
+    measured(results, ['judgesPayload rejects a non-writing tool', 'appliesTo scopes one path'])
   })
 })
 
 describe('judging one write', () => {
-  bench('findViolations, one rule', () => Effect.runPromise(findViolations(oneRule, source).pipe(Effect.asVoid)))
-
-  bench('checkFile, the full shipped corpus', () => Effect.runPromise(checkFile(corpus, file).pipe(Effect.asVoid)))
-
-  bench('decide, payload to verdict', () => Effect.runPromise(decide(corpus, writePayload).pipe(Effect.asVoid)))
+  it('one rule, the corpus, and the verdict', async ({ bench }) => {
+    const results = await bench.compare(
+      bench('findViolations, one rule', () => Effect.runPromise(findViolations(oneRule, source).pipe(Effect.asVoid))),
+      bench('checkFile, the full shipped corpus', () => Effect.runPromise(checkFile(corpus, file).pipe(Effect.asVoid))),
+      bench('decide, payload to verdict', () => Effect.runPromise(decide(corpus, writePayload).pipe(Effect.asVoid))),
+    )
+    measured(results, ['findViolations, one rule', 'checkFile, the full shipped corpus', 'decide, payload to verdict'])
+  })
 })
 
 describe('the whole hook, as the binary runs it', () => {
   // Everything the process does after startup: parse the payload, load rules, look for a config,
   // judge, render the response. This is the number a change to falsestart can actually move.
-  bench('respond, a write that gets blocked', () =>
-    Effect.runPromise(
-      respond({ input: writeInput, projectDirectory: '.', rulesDirectory: 'rules' }).pipe(
-        Effect.asVoid,
-        Effect.provide(platform),
+  // The second is the common case: a tool falsestart has no opinion about, which short-circuits
+  // before loading rules.
+  it('a blocked write and a tool it does not judge', async ({ bench }) => {
+    const results = await bench.compare(
+      bench('respond, a write that gets blocked', () =>
+        Effect.runPromise(
+          respond({ input: writeInput, projectDirectory: '.', rulesDirectory: 'rules' }).pipe(
+            Effect.asVoid,
+            Effect.provide(platform),
+          ),
+        ),
       ),
-    ),
-  )
-
-  // The common case: a tool falsestart has no opinion about. Short-circuits before loading rules.
-  bench('respond, a tool it does not judge', () =>
-    Effect.runPromise(
-      respond({ input: bashInput, projectDirectory: '.', rulesDirectory: 'rules' }).pipe(
-        Effect.asVoid,
-        Effect.provide(platform),
+      bench('respond, a tool it does not judge', () =>
+        Effect.runPromise(
+          respond({ input: bashInput, projectDirectory: '.', rulesDirectory: 'rules' }).pipe(
+            Effect.asVoid,
+            Effect.provide(platform),
+          ),
+        ),
       ),
-    ),
-  )
+    )
+    measured(results, ['respond, a write that gets blocked', 'respond, a tool it does not judge'])
+  })
 })
 
 describe('startup work, paid once per tool call', () => {
   // Re-read every invocation, because the process is new every time. If this ever dominates, it is
   // the argument for caching — and the measurement that would justify the complexity.
-  bench('loadRules over the shipped corpus', () =>
-    Effect.runPromise(loadRules('rules').pipe(Effect.asVoid, Effect.provide(platform))),
-  )
+  it('loading the rules', async ({ bench }) => {
+    const result = await bench('loadRules over the shipped corpus', () =>
+      Effect.runPromise(loadRules('rules').pipe(Effect.asVoid, Effect.provide(platform))),
+    ).run()
+    expect(Number.isFinite(result.latency.mean)).toBeTruthy()
+  })
 })
