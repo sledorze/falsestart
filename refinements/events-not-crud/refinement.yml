@@ -1,0 +1,26 @@
+# An event-sourcing event names a business fact, not a storage operation.
+#
+# `CustomerUpdated { customer: Customer }` records that a row changed. `CustomerRelocated` records
+# what happened, and the reactions downstream depend on which. A pattern catches the storage verbs
+# but cannot tell `ItemRemovedFromCart` (a fact) from `ProductDeleted` (a row), and it cannot see a
+# whole-entity snapshot hiding behind a domain-sounding name.
+#
+# The criteria text is measured, not decorative: on a held-out half of these examples, lev Q5_K_M
+# scored 0.97 balanced accuracy with these descriptions and 0.73 with bare option names.
+id: events-not-crud
+summary: Event-sourcing events name a business fact, not a storage operation.
+question:
+  type: choice
+  instructions: Classify this event-sourcing event declaration.
+  criteria:
+    crud: >-
+      CRUD-in-disguise: named after a storage operation (created, updated, deleted, saved...) or a
+      single field changing, or its payload is a whole-entity snapshot or a generic patch with no
+      business fact
+    domain: >-
+      a business occurrence named in the language of the domain, whose payload carries the facts
+      of that occurrence
+flag: crud
+prefilter:
+  # Applied to the compact declaration `Name { field: Type, ... }`: the name ends in a storage verb.
+  pattern: '^\w*(Created|Updated|Deleted|Changed|Modified|Edited|Saved|Patched|Upserted|Removed|Set)\s*\{'

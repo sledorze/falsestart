@@ -1,4 +1,8 @@
 {
+  "extraKnownMarketplaces": {
+    "crea": { "source": { "source": "github", "repo": "sledorze/crea" } }
+  },
+  "enabledPlugins": { "crea@crea": true },
   "hooks": {
     "PreToolUse": [
       {

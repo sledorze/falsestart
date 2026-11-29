@@ -1,34 +1,43 @@
 {
   "refs": [
     {
-      "hash": "45a23e14a37aa2c42dcb5df291756352146fcc2fab55dd91525847c54163eec9",
+      "hash": "49fd6f534ac502911aaca066617cda258a7ec3f477677e80f494e096154ce5d9",
       "target": "./docs/using-the-hook.md"
     },
     {
       "anchor": "check-both-runtimes-enforce-the-same-thing",
-      "hash": "45a23e14a37aa2c42dcb5df291756352146fcc2fab55dd91525847c54163eec9",
+      "hash": "49fd6f534ac502911aaca066617cda258a7ec3f477677e80f494e096154ce5d9",
       "target": "./docs/using-the-hook.md"
     },
     {
       "anchor": "when-falsestart-itself-cannot-run",
-      "hash": "71e9ea0f44f085f0d772b8d1c5e32bb9547fb607fcfb5af8cafa2f09319b3082",
+      "hash": "e4364caae08bda0077f603dba461fcf4d91d112743e371c7116bd859e8761a22",
       "target": "./docs/reference.md"
     },
     {
       "anchor": "matching-a-comment",
-      "hash": "45a23e14a37aa2c42dcb5df291756352146fcc2fab55dd91525847c54163eec9",
+      "hash": "49fd6f534ac502911aaca066617cda258a7ec3f477677e80f494e096154ce5d9",
       "target": "./docs/using-the-hook.md"
+    },
+    {
+      "anchor": "refinements",
+      "hash": "e4364caae08bda0077f603dba461fcf4d91d112743e371c7116bd859e8761a22",
+      "target": "./docs/reference.md"
+    },
+    {
+      "hash": "335c2239bf07945348d7c1b3103bfbe16c451a270f1e378662a9ce8970123c71",
+      "target": "./docs/writing-a-refinement.md"
     },
     {
       "hash": "cb6aa077fcc6d1b1073ccc38ad9ca5825bc6ea2aaf785903100795da8a2bb868",
       "target": "./docs/overview.md"
     },
     {
-      "hash": "1e1ec7ef43f0898e31d88f0fe76be57dd49b95340f1585f58156e2c59e91e1c0",
+      "hash": "86893bf9ebca8a3875e8ed18f0a026cc577209651b3ce4e5ae3c0221568a7b98",
       "target": "./docs/architecture.md"
     },
     {
-      "hash": "71e9ea0f44f085f0d772b8d1c5e32bb9547fb607fcfb5af8cafa2f09319b3082",
+      "hash": "e4364caae08bda0077f603dba461fcf4d91d112743e371c7116bd859e8761a22",
       "target": "./docs/reference.md"
     },
     {
@@ -36,7 +45,7 @@
       "target": "./CONTRIBUTING.md"
     },
     {
-      "hash": "5f95029f826bd97bc04950532a669472eae3123c84da954d9d87feba26cf22a8",
+      "hash": "12ca4d8c6bb1f79e89641bee98f88900e33c8c8d4606afda40870e23f2c0c650",
       "target": "./SECURITY.md"
     }
   ]

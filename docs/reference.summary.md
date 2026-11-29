@@ -142,12 +142,35 @@ was not — refuse, and never fall back). `Broken` denies at the hook, exits 2 f
 spawns git not at all. Where no enclosing `.git` DIRECTORY exists — a linked worktree outside its main
 repository, `--separate-git-dir` — `--doctor` prints `anchor UNVERIFIED` and `require` refuses.
 
+**Refinements:** a judgement a pattern cannot make, asked of a decision model over `/v1/systemone`
+(the TypeSafe System One API, which `llama-server` serves from llama.cpp 1.1.0). A refinement is a
+directory — any sub-directory holding a `refinement.yml` (`id`, `summary`, one `choice` question,
+the `flag` option meaning "breaks it", an optional `prefilter.pattern`), its `examples.yml`
+(`state`, `expect`, optional `source`; both kinds required) and `measurements/`. Inconsistent
+documents are refused at load and fail the whole catalogue. `falsestart calibrate --endpoint <url>`
+(`--label`, `--device`, `--refinements <dir>`, `--only <id>`, `--write`, `--list`) scores a model
+per refinement: balanced accuracy with a seeded bootstrap 95% interval, caught, wrongly flagged,
+Brier, confident (≥0.9) coverage and accuracy, p50/p95/max latency — for the model alone and with
+the prefilter. `--write` stores a digest-stamped, rounded record as `<label>--<cpu>--<device>.yml`,
+refused when the REAL path is inside `node_modules` and over any `.yml` that is not a measurement;
+`--list` flags records taken on a different example set. A call with no answer in 60 seconds, or
+probabilities that miss an option, leave [0, 1] or do not sum to one, fails the run. Exit 0
+measured or listed, 2 could not. Nothing on the judging path imports this code, so no network call
+and no refinement load; it is parsed with the bundle, at no measurable start-up cost. Measured only: neither
+the hook nor `scan` reads a refinement yet, and no config key names one. Running a model: pin the
+quant (`-hf ggml-org/lev-GGUF:Q8_0`; unpinned loads Q4_K_M and the label would lie), `-ngl 99` GPU
+or `-ngl 0` CPU (default `auto`); lev (Apache-2.0) and OpenJev (CC-BY-NC-4.0, `--no-mmproj`) linked,
+the measured lev Q5_K_M made with `llama-quantize`. Keeping numbers: `cp -R` the shipped refinements
+out of `node_modules` (the refusal prints the command), then `--refinements ./refinements --write`;
+the copy keeps its own digest, so compare `--list` with and without `--refinements` after upgrading.
+
 **Library:** the exported functions, error classes and constants, with the area each belongs to,
 plus the exported types. `AGENTS` and `AGENT_CONTRACTS` are exported so the contracts can be
 asserted against rather than copied. `effect` is a required peer; `@effect/platform-node` is optional.
 
 The page opens with links to the source files whose behaviour it describes — the parser, the decision
-path, the diagnostic, the freeze, rule scoping and per-repo config. They exist to be HASHED by
+path, the diagnostic, the freeze, rule scoping, per-repo config, and the calibrate arguments, refinement
+format, `/v1/systemone` client and scoring. They exist to be HASHED by
 `cairn check --refs`, not followed: a change to any of them fails the check and forces this prose to
 be re-read. Its "every flag, export and shipped rule" claim is pinned by tests for the rules and for
 the exports.

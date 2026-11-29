@@ -149,10 +149,80 @@ export default {
 } satisfies FalsestartConfig
 ```
 
+## Refinements: judgements a pattern cannot make
+
+Some conventions are about meaning. `CustomerUpdated { customer: Customer }` records that a row
+changed; `CustomerRelocated` records what happened — and no pattern separates the two without also
+refusing `ItemRemovedFromCart`. A **refinement** asks that question of a local decision model over
+`/v1/systemone` (the TypeSafe System One API, which `llama-server` serves), and ships the labelled
+examples that measure how well a given model answers it:
+
+```bash
+# llama.cpp 1.1.0 or later (brew install llama.cpp). Downloads lev Q8_0, 4.5 GB, Apache-2.0.
+llama-server -hf ggml-org/lev-GGUF:Q8_0 -ngl 99 --port 8080
+npx falsestart calibrate --endpoint http://127.0.0.1:8080 --label lev-Q8_0 --device gpu
+```
+
+Name the quantisation after the colon: without one `llama-server` loads Q4_K_M, and `--label` would
+record a model that did not run. `-ngl 99` puts every layer on the GPU; `-ngl 0` runs on the CPU
+(leaving it out is not the CPU: the default is `auto`), and then pass `--device cpu`.
+
+```
+events-not-crud — Event-sourcing events name a business fact, not a storage operation.
+  lev-Q8_0 (lev-Q8_0.gguf) on Apple M4 Max, 64 GB, gpu
+  63 examples: 34 break it, 29 do not · sha256:cadbe5830628
+
+                  balanced acc [95%]   caught   wrongly flagged
+  model alone     0.90 [0.83–0.97]      91%               10%
+  with prefilter  0.93 [0.87–0.99]      97%               10%
+
+  probabilities  Brier 0.055 · confident (≥0.9) on 42/63, 100% right
+  latency        p50 241 ms · p95 281 ms · max 433 ms
+```
+
+Optional, and so far **measured only**: neither the hook nor `scan` reads a refinement yet, and
+there is no configuration for one — no setting says which files a refinement judges, because
+nothing judges them yet. A repository that never runs `calibrate` pays nothing for them.
+
+`falsestart calibrate --list` prints the measurements falsestart ships, all on an Apple M4 Max GPU:
+
+| Model                                                                                                           | Licence      | Size    | Balanced acc     | Wrongly flagged | p50    |
+| --------------------------------------------------------------------------------------------------------------- | ------------ | ------- | ---------------- | --------------- | ------ |
+| [lev](https://huggingface.co/ggml-org/lev-GGUF) Q8_0 (`-hf ggml-org/lev-GGUF:Q8_0`)                             | Apache-2.0   | 4.5 GB  | 0.90 [0.83–0.97] | 10%             | 241 ms |
+| lev Q5_K_M, quantised from the published BF16 with `llama-quantize lev-BF16.gguf lev-Q5_K_M.gguf Q5_K_M`        | Apache-2.0   | 3.1 GB  | 0.93 [0.87–0.99] | 10%             | 260 ms |
+| [OpenJev](https://huggingface.co/ggml-org/OpenJev-GGUF) Q4_K_M (`-hf ggml-org/OpenJev-GGUF:Q4_K_M --no-mmproj`) | CC-BY-NC-4.0 | 19.4 GB | 0.99 [0.96–1.00] | 0%              | 665 ms |
+
+Q5_K_M scoring above Q8_0 is inside both intervals, not evidence that the smaller file is better.
+Which model to run, and under which licence, is yours to decide, which is why falsestart speaks the
+protocol rather than shipping one.
+
+**To keep your own numbers**, copy the refinements out of the package first: `--write` refuses to
+store anything inside `node_modules`, which the next install replaces.
+
+```bash
+cp -R node_modules/@sledorze/falsestart/refinements/. ./refinements
+npx falsestart calibrate --refinements ./refinements --endpoint http://127.0.0.1:8080 \
+  --label lev-Q8_0 --device gpu --write
+npx falsestart calibrate --refinements ./refinements --list
+```
+
+The `/.` copies the contents, so refinements you already keep in `./refinements` stay where they
+are. The copy is yours from then on: a later falsestart that improves the shipped examples does not
+update it. After upgrading,
+`diff node_modules/@sledorze/falsestart/refinements/events-not-crud/examples.yml refinements/events-not-crud/examples.yml`
+shows whether the shipped set has moved on. See the [reference](./docs/reference.md#refinements).
+
+**Your own conventions belong here too.** If reviewers on your team keep explaining a convention
+that no pattern can check, such as "an error message says what to do next" or "a test title
+describes behaviour", write it down as a refinement in your repository: a question and the cases
+that show what you mean. [Writing a refinement](./docs/writing-a-refinement.md) walks through a
+complete one, and tells you when a rule is the better tool.
+
 ## Docs
 
 - [Overview](./docs/overview.md) — what it does.
 - [Using the hook](./docs/using-the-hook.md) — setup, choosing rules, writing one.
+- [Writing a refinement](./docs/writing-a-refinement.md) — conventions that need judgement: the question, the examples, the numbers.
 - [Architecture](./docs/architecture.md) — how the pieces fit, and why.
 - [Reference](./docs/reference.md) — flags, exit codes, rule format, config, exports.
 - [Contributing](./CONTRIBUTING.md) — the three gates a new rule has to pass.
