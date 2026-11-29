@@ -24,10 +24,9 @@ note: |
   Only the bare global is matched. `repository.fetch(id)` is a method on somebody else's object and
   this rule has no opinion about it.
 
-  A note on `HttpClient`'s home: it lives in `effect/unstable/http`, which the root `effect` import
-  does not re-export. The path says what it is — that surface may move before it settles. If that is
-  a risk you do not want, `Effect.tryPromise` is in core and closes the error-channel half on its
-  own.
+  A note on `HttpClient`'s home: it lives in `effect/http`, which the root `effect` import does not
+  re-export, so it is a second import rather than a missing one. If you would rather not take it,
+  `Effect.tryPromise` is in core and closes the error-channel half on its own.
 rule:
   any:
     - pattern: fetch($$$ARGS)

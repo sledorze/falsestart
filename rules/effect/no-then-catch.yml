@@ -10,7 +10,7 @@ note: |
   NODE that is capitalised: a namespace reference, by the convention every module object follows.
   A list was tried first and was wrong twice over. It named ten namespaces of which five —
   `Fiber`, `Exit`, `Option`, `Result`, `Schedule` — export no such member at all, and it missed
-  `HttpClient.catch`, because `effect/unstable/http` is not re-exported by the root import and
+  `HttpClient.catch`, because `effect/http` is not re-exported by the root import and
   nobody thinks to enumerate subpaths. Any list of somebody else's namespaces is a claim that goes
   stale on their release schedule, not ours.
 

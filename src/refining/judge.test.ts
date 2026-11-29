@@ -7,7 +7,7 @@
  */
 import { describe, expect, it, layer, live } from '@effect/vitest'
 import { Duration, Effect } from 'effect'
-import { FetchHttpClient, HttpServerResponse } from 'effect/unstable/http'
+import { FetchHttpClient, HttpServerResponse } from 'effect/http'
 import { answer, received, serverUrl, slowServer, systemOneServer } from '../testSupport/systemOne.ts'
 import type { Question } from './refinement.ts'
 import { readVerdict, systemOneJudge } from './judge.ts'
@@ -101,7 +101,7 @@ layer(systemOneServer(() => HttpServerResponse.text('model not loaded', { status
         const error = yield* Effect.flip((yield* systemOneJudge(url))('X { }', question))
 
         expect(error._tag).toBe('JudgeError')
-        expect(error.message).toMatch(new RegExp(`^${url}: request failed`))
+        expect(error.message.startsWith(`${url}: request failed`)).toBeTruthy()
       }),
     )
   },

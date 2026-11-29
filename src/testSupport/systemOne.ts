@@ -10,7 +10,7 @@ import { createServer } from 'node:http'
 import { NodeHttpServer } from '@effect/platform-node'
 import type { Duration } from 'effect'
 import { Effect, Layer } from 'effect'
-import { FetchHttpClient, HttpServer, HttpServerRequest, HttpServerResponse } from 'effect/unstable/http'
+import { FetchHttpClient, HttpServer, HttpServerRequest, HttpServerResponse } from 'effect/http'
 
 export type Responder = (body: unknown) => HttpServerResponse.HttpServerResponse
 

@@ -20,7 +20,7 @@
 import { NodeServices } from '@effect/platform-node'
 import { expect, layer } from '@effect/vitest'
 import { Effect, FileSystem, Path, Stream } from 'effect'
-import { ChildProcess, ChildProcessSpawner } from 'effect/unstable/process'
+import { ChildProcess, ChildProcessSpawner } from 'effect/process'
 
 /**
  * Runs a command for its stdout, and DIES on a non-zero exit rather than returning it.

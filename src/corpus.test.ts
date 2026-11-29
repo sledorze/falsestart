@@ -171,11 +171,11 @@ const EXAMPLES: Readonly<Record<string, Example>> = {
     path: 'src/service.test.ts',
   },
   'no-new-promise': {
-    allows: ['const p = Effect.async<number>((resume) => resume(Effect.succeed(1)))'],
+    allows: ['const p = Effect.callback<number>((resume) => resume(Effect.succeed(1)))'],
     catches: ['const p = new Promise((resolve) => resolve(1))'],
   },
   'no-process-env': {
-    allows: ['const port = yield* Config.int("PORT")'],
+    allows: ['const port = yield* Config.Int("PORT")'],
     catches: ['const port = process.env.PORT'],
   },
   'no-process-exit': {
@@ -239,7 +239,7 @@ const EXAMPLES: Readonly<Record<string, Example>> = {
       'const r = program.pipe(Effect.catch(recover))',
       'const r = Effect.catch(program, recover)',
       // Any namespace exposing a `catch` combinator, not just the ones someone remembered to list.
-      // `HttpClient` lives in `effect/unstable/http`, which the root import does not re-export.
+      // `HttpClient` lives in `effect/http`, which the root import does not re-export.
       'const c = HttpClient.catch("RequestError", recover)',
       'const s = Cookies.finally(cleanup)',
     ],
@@ -295,6 +295,8 @@ const EXAMPLES: Readonly<Record<string, Example>> = {
       'const v = myOwnHelper.readUnsafe(path)',
     ],
     catches: [
+      // A namespace Effect 4.1 added: the list is hand-maintained, so each release can grow it.
+      'const v = SemVer.parseUnsafe(input)',
       'const c = Context.makeUnsafe(tag)',
       'const h = Chunk.headUnsafe(items)',
       'const v = Result.getOrThrow(res)',

@@ -7,7 +7,7 @@
  * prints what comes back.
  */
 import { Data, Effect, FileSystem, Path } from 'effect'
-import type { HttpClient } from 'effect/unstable/http'
+import type { HttpClient } from 'effect/http'
 import type { Catalogued } from './catalogue.ts'
 import { loadRefinements, MEASUREMENTS_DIRECTORY } from './catalogue.ts'
 import { systemOneJudge } from './judge.ts'

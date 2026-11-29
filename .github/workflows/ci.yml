@@ -21,8 +21,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # `engines` claims >=22.13. Testing only one version made that an untested claim; 24 is the
-        # version a new project will actually be on.
+        # `engines` claims >=22.19 (the floor of the bundled @effect/platform-node 4.1). Testing only one
+        # version made that an untested claim; 24 is the version a new project will actually be on.
+        # `22` resolves to the newest 22.x, not the floor — and the value cannot become `22.19`
+        # without renaming the `build-test (22)` check that branch protection requires.
         node: [22, 24]
     steps:
       - uses: actions/checkout@v7
@@ -32,7 +34,7 @@ jobs:
           # default depth of 1 does not fetch. Without history there is no base commit to diff, and
           # the step degrades into the same silent no-op it exists to fix.
           fetch-depth: 0
-      - uses: pnpm/action-setup@v6.0.9
+      - uses: pnpm/action-setup@v6.1.1
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
@@ -120,7 +122,7 @@ jobs:
           # state in which the script's own fallback is `exit 0`. Without full history this job would
           # pass on every pull request without mutating a single file.
           fetch-depth: 0
-      - uses: pnpm/action-setup@v6.0.9
+      - uses: pnpm/action-setup@v6.1.1
       - uses: actions/setup-node@v7
         with:
           # One version, not the matrix: mutation score is a property of the tests, not of the

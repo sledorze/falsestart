@@ -6,12 +6,16 @@
  *
  * ## Why the types are stripped here rather than imported directly
  *
- * `import('./falsestart.config.ts')` does not work on Node 22, which needs `--experimental-strip-
- * types` — a flag falsestart cannot set, because the hook is launched by the agent runtime, not by
- * us. The alternatives were a runtime transpiler dependency (a second native binary on a hot path
- * that already costs ~75ms) or refusing TypeScript configs. Stripping types with Node's own
- * `stripTypeScriptTypes` and importing the result is the cheapest correct option. It is used because
- * no Effect service exposes the capability at all, not for convenience. Direct `node:` imports are
+ * It was first because `import('./falsestart.config.ts')` did not work on the Node 22 releases
+ * falsestart then supported: they needed `--experimental-strip-types`, a flag falsestart cannot set,
+ * since the agent runtime launches the hook. That reason is gone: the floor is now 22.19, where Node
+ * strips types by default, and a direct import of a `.ts` config with relative imports works there.
+ *
+ * The reason that remains is the freeze (below): a frozen config is the bytes a ref committed, not
+ * a file on disk, so it can only be imported from a `data:` URL, and stripping is how a `.ts` one
+ * becomes importable that way. An UNFROZEN `.ts` config could now be imported from its path and gain
+ * the value imports `--freeze off` gives a `.js` one; that is a capability change, not done here.
+ * `stripTypeScriptTypes` is Node's own, used because no Effect service exposes the capability. Direct `node:` imports are
  * confined to this file and `cli.ts` — module resolution, path-to-URL and type stripping, none of
  * which Effect models — and nowhere else in the codebase.
  *

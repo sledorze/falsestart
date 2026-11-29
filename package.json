@@ -19,7 +19,7 @@
   "sideEffects": false,
   "packageManager": "pnpm@10.11.0",
   "engines": {
-    "node": ">=22.13"
+    "node": ">=22.19"
   },
   "bin": {
     "falsestart": "./dist/cli.js"
@@ -43,13 +43,13 @@
     "rules"
   ],
   "scripts": {
-    "bench": "vitest bench --run",
+    "bench": "vitest bench --run --reporter=default",
     "build": "tsc -p tsconfig.build.json && pnpm run bundle-cli",
     "bundle-cli": "esbuild dist/cli.js --bundle --platform=node --format=esm --outfile=dist/cli.js --allow-overwrite --external:@ast-grep/napi --banner:js=\"import { createRequire as __cr } from 'module'; const require = __cr(import.meta.url);\"",
     "check": "cairn check --refs --prose-refs --report-deletions",
     "coverage": "vitest run --coverage",
     "coverage:ci": "vitest run --coverage --coverage.thresholds.autoUpdate=false",
-    "dev": "tsx src/cli.ts",
+    "dev": "node src/cli.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "oxlint",
@@ -64,8 +64,8 @@
     "verify": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm coverage:ci && pnpm build && pnpm check && pnpm mutation:changed"
   },
   "peerDependencies": {
-    "@effect/platform-node": "^4.0.0-rc.111",
-    "effect": "^4.0.0-rc.111"
+    "@effect/platform-node": "^4.1.7",
+    "effect": "^4.1.7"
   },
   "peerDependenciesMeta": {
     "@effect/platform-node": {
@@ -76,23 +76,22 @@
     }
   },
   "devDependencies": {
-    "@changesets/cli": "^2.27.0",
-    "@effect/platform-node": "4.0.0-rc.111",
-    "@effect/vitest": "4.0.0-rc.111",
-    "@sledorze/cairn": "^0.13.2",
-    "@stryker-mutator/core": "9.6.1",
-    "@stryker-mutator/vitest-runner": "9.6.1",
-    "@types/node": "^26.1.1",
+    "@changesets/cli": "^2.31.1",
+    "@effect/platform-node": "4.1.7",
+    "@effect/vitest": "4.1.7",
+    "@sledorze/cairn": "^0.14.0",
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
+    "@types/node": "^26.6.11",
     "@types/picomatch": "^4.0.3",
-    "@vitest/coverage-v8": "^4.1.10",
-    "effect": "4.0.0-rc.112",
-    "esbuild": "^0.28.1",
-    "lefthook": "^2.1.0",
-    "oxlint": "1.76.0",
-    "prettier": "^3.8.1",
-    "tsx": "^4.21.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "effect": "4.1.7",
+    "esbuild": "^0.28.2",
+    "lefthook": "^2.2.4",
+    "oxlint": "1.95.0",
+    "prettier": "^3.10.1",
     "typescript": "^7.0.2",
-    "vitest": "^4.0.18"
+    "vitest": "^5.1.2"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
@@ -100,9 +99,9 @@
     ]
   },
   "dependencies": {
-    "@ast-grep/napi": "^0.51.0",
-    "picomatch": "^4.0.5",
-    "yaml": "^2.9.0"
+    "@ast-grep/napi": "^0.51.3",
+    "picomatch": "^4.0.7",
+    "yaml": "^2.9.1"
   },
   "publishConfig": {
     "access": "public",

@@ -13,20 +13,23 @@ note: |
   Two things about that list you should know before trusting it.
 
   It is **hand-maintained**. Nothing verifies it; someone has to remember. It is correct as of
-  effect 4.0.0-beta.102 — all 38 namespaces exist and each exports at least one such member, with
-  none missing and none redundant — but that is a fact about today, not a property of the rule.
+  effect 4.1.7 — all 42 namespaces exist and each exports at least one such member, with none
+  missing and none redundant — but that is a fact about today, not a property of the rule. 4.1
+  added four (`ByteSize`, `Rational`, `SemVer`, `SemVerRange`), which is what "someone has to
+  remember" looks like in practice.
 
-  It covers the **root import only**. 21 further risky APIs live in subpath modules that
+  It covers the **root import only**. 54 further risky APIs live in subpath modules that
   `import ... from 'effect'` does not re-export, and none of them is matched:
-  `Cookies.makeCookieUnsafe`, `EventJournal.makeEntryIdUnsafe`, `AsyncResult.getOrThrow`,
-  `WorkflowEngine.makeUnsafe` and others under `effect/unstable/*`. Widening the list to reach them
+  `Cookies.makeCookieUnsafe`, `EventJournal.makeEntryIdUnsafe`, `SecureRandom.uuidV4Unsafe`,
+  `Host.hostFromStringUnsafe` and others under `effect/http`, `effect/net`, `effect/crypto` and the
+  rest. Widening the list to reach them
   would pull in names like `Headers` and `Worker`, which are ordinary identifiers in most
   codebases, so the gap is left open deliberately rather than traded for false positives.
 rule:
   pattern: $NS.$METHOD($$$ARGS)
 constraints:
   NS:
-    regex: '^(Array|BigDecimal|BigInt|Chunk|Context|Cron|DateTime|Deferred|Duration|Effect|Equal|FiberHandle|FiberMap|FiberSet|HashMap|Iterable|Latch|Layer|Match|Metric|MutableList|Number|Option|PartitionedSemaphore|PubSub|Queue|Redacted|Ref|Result|Scope|ScopedRef|Semaphore|SubscriptionRef|SynchronizedRef|Trie|TxChunk|TxRef|UndefinedOr)$'
+    regex: '^(Array|BigDecimal|BigInt|ByteSize|Chunk|Context|Cron|DateTime|Deferred|Duration|Effect|Equal|FiberHandle|FiberMap|FiberSet|HashMap|Iterable|Latch|Layer|Match|Metric|MutableList|Number|Option|PartitionedSemaphore|PubSub|Queue|Rational|Redacted|Ref|Result|Scope|ScopedRef|Semaphore|SemVer|SemVerRange|SubscriptionRef|SynchronizedRef|Trie|TxChunk|TxRef|UndefinedOr)$'
   METHOD:
     regex: '(Unsafe|OrThrow)$'
 files:
