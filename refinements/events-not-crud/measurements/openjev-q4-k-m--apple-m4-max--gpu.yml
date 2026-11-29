@@ -1,0 +1,41 @@
+examples:
+  count: 63
+  digest: sha256:cadbe58306286588e9f521c6559b836d7127789f1f69bc20358938619d263639
+falsestart: 0.4.0
+machine:
+  arch: arm64
+  cpu: Apple M4 Max
+  memoryGb: 64
+  platform: darwin
+  device: gpu
+measuredAt: 2026-11-28T20:29:48.059Z
+metrics:
+  breaking: 34
+  brier: 0.0253
+  confident:
+    count: 51
+    threshold: 0.9
+    accuracy: 1
+  examples: 63
+  latency:
+    max: 987
+    p50: 665
+    p95: 912
+  model:
+    balancedAccuracy: 0.9853
+    balancedAccuracyInterval:
+      - 0.9559
+      - 1
+    caught: 0.9706
+    falseFlags: 0
+  withPrefilter:
+    balancedAccuracy: 1
+    balancedAccuracyInterval:
+      - 1
+      - 1
+    caught: 1
+    falseFlags: 0
+model:
+  label: OpenJev-Q4_K_M
+  reported: OpenJev-Q4_K_M.gguf
+refinement: events-not-crud

@@ -1,0 +1,41 @@
+examples:
+  count: 63
+  digest: sha256:cadbe58306286588e9f521c6559b836d7127789f1f69bc20358938619d263639
+falsestart: 0.4.0
+machine:
+  arch: arm64
+  cpu: Apple M4 Max
+  memoryGb: 64
+  platform: darwin
+  device: gpu
+measuredAt: 2026-11-28T22:17:53.038Z
+metrics:
+  breaking: 34
+  brier: 0.0551
+  confident:
+    count: 42
+    threshold: 0.9
+    accuracy: 1
+  examples: 63
+  latency:
+    max: 433
+    p50: 241
+    p95: 281
+  model:
+    balancedAccuracy: 0.9042
+    balancedAccuracyInterval:
+      - 0.8281
+      - 0.9681
+    caught: 0.9118
+    falseFlags: 0.1034
+  withPrefilter:
+    balancedAccuracy: 0.9336
+    balancedAccuracyInterval:
+      - 0.8671
+      - 0.9853
+    caught: 0.9706
+    falseFlags: 0.1034
+model:
+  label: lev-Q8_0
+  reported: lev-Q8_0.gguf
+refinement: events-not-crud

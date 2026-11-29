@@ -39,6 +39,7 @@
     "SECURITY.md",
     "dist",
     "docs",
+    "refinements",
     "rules"
   ],
   "scripts": {
@@ -99,7 +100,7 @@
     ]
   },
   "dependencies": {
-    "@ast-grep/napi": "^0.45.0",
+    "@ast-grep/napi": "^0.51.0",
     "picomatch": "^4.0.5",
     "yaml": "^2.9.0"
   },

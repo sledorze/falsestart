@@ -1,0 +1,24 @@
+{
+  "refs": [
+    {
+      "hash": "49fd6f534ac502911aaca066617cda258a7ec3f477677e80f494e096154ce5d9",
+      "target": "./using-the-hook.md"
+    },
+    {
+      "hash": "791dbf29bef5da113675cd44d8a9107c4a2168b9c4435fdf8998ca6fe9dd9e24",
+      "target": "../src/refining/refinement.ts"
+    },
+    {
+      "hash": "0e4da0507ba5897878390f027ac6874c4ddda2b80331322cbb18bd8e7dbc7581",
+      "target": "../src/refining/examples.ts"
+    },
+    {
+      "hash": "8a2ccc88d532e2275fb24db6399fbb1dca489ffaf395fbcba1b79c66f13061a5",
+      "target": "../src/refining/measure.ts"
+    },
+    {
+      "hash": "4b50159fb9b8cc1e941a0add3baf951e5d9495fcf5e1f31582432ba5b9cd1964",
+      "target": "../src/refining/catalogue.ts"
+    }
+  ]
+}

@@ -1,0 +1,193 @@
+# Labelled by two readers independently; only the cases both agreed on are here.
+# Ten names neither could settle without project context (UserCreated, InventoryItemCreated, ...)
+# and five the two readers split on are left out: a model cannot be scored on a question with no answer.
+# `source` names where the event name comes from; `synthetic` ones were written for this set.
+- state: 'PrinterCreated { printer: Printer }'
+  expect: crud
+  source: heise
+- state: 'PrinterUpdated { printerId: PrinterId, changes: Partial<Printer> }'
+  expect: crud
+  source: heise
+- state: 'PrinterDeleted { printerId: PrinterId }'
+  expect: crud
+  source: heise
+- state: 'OrderUpdated { orderId: OrderId, order: Order }'
+  expect: crud
+  source: practiceoverflow
+- state: 'CustomerUpdated { customer: Customer }'
+  expect: crud
+  source: practiceoverflow
+- state: 'ProductUpdated { productId: ProductId, patch: Partial<Product> }'
+  expect: crud
+  source: synthetic
+- state: 'CourseUpdated { courseId: CourseId, course: Course }'
+  expect: crud
+  source: barryosull
+- state: 'CourseDeleted { courseId: CourseId }'
+  expect: crud
+  source: barryosull
+- state: 'UserModified { user: User }'
+  expect: crud
+  source: synthetic
+- state: 'AccountEdited { accountId: AccountId, fields: Record<string, unknown> }'
+  expect: crud
+  source: synthetic
+- state: 'InvoiceSaved { invoice: Invoice }'
+  expect: crud
+  source: synthetic
+- state: 'TicketPatched { ticketId: TicketId, patch: Partial<Ticket> }'
+  expect: crud
+  source: synthetic
+- state: 'ContactUpserted { contact: Contact }'
+  expect: crud
+  source: synthetic
+- state: 'RecordInserted { table: string, row: Record<string, unknown> }'
+  expect: crud
+  source: synthetic
+- state: 'EntityChanged { entityId: string, before: unknown, after: unknown }'
+  expect: crud
+  source: synthetic
+- state: 'SettingsUpdated { userId: UserId, settings: UserSettings }'
+  expect: crud
+  source: synthetic
+- state: 'LastNameChanged { customerId: CustomerId, lastName: string }'
+  expect: crud
+  source: event-driven.io
+- state: 'EmailUpdated { customerId: CustomerId, email: string }'
+  expect: crud
+  source: event-driven.io
+- state: 'PhoneNumberChanged { customerId: CustomerId, phoneNumber: string }'
+  expect: crud
+  source: event-driven.io
+- state: 'StatusChanged { orderId: OrderId, status: string }'
+  expect: crud
+  source: synthetic
+- state: 'PriceUpdated { productId: ProductId, price: number }'
+  expect: crud
+  source: synthetic
+- state: 'DescriptionChanged { productId: ProductId, description: string }'
+  expect: crud
+  source: synthetic
+- state: 'QuantityFieldSet { lineId: LineId, quantity: number }'
+  expect: crud
+  source: synthetic
+- state: 'IsActiveFlagToggled { userId: UserId, isActive: boolean }'
+  expect: crud
+  source: synthetic
+- state: 'CustomerDetailsRefreshed { customer: Customer }'
+  expect: crud
+  source: synthetic
+- state: 'ProfileSynced { profile: Profile }'
+  expect: crud
+  source: synthetic
+- state: 'OrderSnapshot { order: Order, version: number }'
+  expect: crud
+  source: synthetic
+- state: 'ProductData { productId: ProductId, name: string, price: number, stock: number, category: string }'
+  expect: crud
+  source: synthetic
+- state: 'CustomerStateReplaced { customerId: CustomerId, state: CustomerState }'
+  expect: crud
+  source: synthetic
+- state: 'InventoryRowTouched { sku: Sku, row: InventoryRow }'
+  expect: crud
+  source: synthetic
+- state: 'AccountInfoReceived { account: Account }'
+  expect: crud
+  source: synthetic
+- state: 'ShipmentRecordWritten { shipment: Shipment }'
+  expect: crud
+  source: synthetic
+- state: 'OrderAmended { order: Order }'
+  expect: crud
+  source: synthetic
+- state: 'BookingMutated { bookingId: BookingId, mutation: Partial<Booking> }'
+  expect: crud
+  source: synthetic
+- state: 'ItemsCheckedInToInventory { inventoryItemId: InventoryItemId, count: number }'
+  expect: domain
+  source: SimpleCQRS
+- state: 'InventoryItemDeactivated { inventoryItemId: InventoryItemId }'
+  expect: domain
+  source: SimpleCQRS
+- state: 'OrderStarted { orderId: OrderId, buyerId: BuyerId, startedAt: Date }'
+  expect: domain
+  source: eShop
+- state: 'BuyerAndPaymentMethodVerified { buyerId: BuyerId, paymentMethodId: PaymentMethodId, orderId: OrderId }'
+  expect: domain
+  source: eShop
+- state: 'OrderPlaced { orderId: OrderId, customerId: CustomerId, lines: ReadonlyArray<OrderLine>, placedAt: Date }'
+  expect: domain
+  source: synthetic
+- state: 'PaymentCaptured { paymentId: PaymentId, amount: Money, capturedAt: Date }'
+  expect: domain
+  source: synthetic
+- state: 'ShipmentDispatched { shipmentId: ShipmentId, carrier: Carrier, trackingNumber: string }'
+  expect: domain
+  source: synthetic
+- state: 'CustomerRelocated { customerId: CustomerId, newAddress: Address, movedOn: Date }'
+  expect: domain
+  source: synthetic
+- state: 'LoanApproved { loanId: LoanId, approvedAmount: Money, underwriterId: EmployeeId }'
+  expect: domain
+  source: synthetic
+- state: 'SeatReserved { flightId: FlightId, seat: SeatNumber, passengerId: PassengerId, holdUntil: Date }'
+  expect: domain
+  source: synthetic
+- state: 'BookReturnedLate { loanId: LoanId, daysLate: number, fee: Money }'
+  expect: domain
+  source: synthetic
+- state: 'PatientAdmitted { patientId: PatientId, wardId: WardId, admittedBy: ClinicianId, admittedAt: Date }'
+  expect: domain
+  source: synthetic
+- state: 'ClaimSubmitted { claimId: ClaimId, policyId: PolicyId, incidentDate: Date, estimatedLoss: Money }'
+  expect: domain
+  source: synthetic
+- state: 'ExamPassed { studentId: StudentId, examId: ExamId, score: number, passedAt: Date }'
+  expect: domain
+  source: synthetic
+- state: 'ContractSigned { contractId: ContractId, signatoryId: PartyId, signedAt: Date }'
+  expect: domain
+  source: synthetic
+- state: 'CustomerEmailVerified { customerId: CustomerId, verifiedAt: Date }'
+  expect: domain
+  source: synthetic
+- state: 'GoodsReceivedAtWarehouse { purchaseOrderId: PurchaseOrderId, warehouseId: WarehouseId, lines: ReadonlyArray<ReceivedLine> }'
+  expect: domain
+  source: synthetic
+- state: 'RefundIssued { orderId: OrderId, amount: Money, reason: RefundReason }'
+  expect: domain
+  source: synthetic
+- state: 'DriverAssignedToRoute { routeId: RouteId, driverId: DriverId, shift: Shift }'
+  expect: domain
+  source: synthetic
+- state: 'CreditLimitRaisedAfterReview { accountId: AccountId, previousLimit: Money, newLimit: Money, reviewId: ReviewId }'
+  expect: domain
+  source: synthetic
+- state: 'ItemsRemovedFromInventory { inventoryItemId: InventoryItemId, count: number }'
+  expect: domain
+  source: SimpleCQRS
+- state: 'ItemRemovedFromCart { cartId: CartId, sku: Sku, quantity: number }'
+  expect: domain
+  source: synthetic
+- state: 'MemberAddedToTeam { teamId: TeamId, memberId: UserId, role: TeamRole, invitedBy: UserId }'
+  expect: domain
+  source: synthetic
+- state: 'PriceChangedDueToSupplierIncrease { sku: Sku, oldPrice: Money, newPrice: Money, supplierNoticeId: NoticeId }'
+  expect: domain
+  source: synthetic
+- state: 'DeliveryWindowChangedByCarrier { shipmentId: ShipmentId, previousWindow: TimeWindow, newWindow: TimeWindow, carrierReason: string }'
+  expect: domain
+  source: synthetic
+- state: 'InterestRateSetForPeriod { loanId: LoanId, rate: Percentage, period: Period, policyId: PolicyId }'
+  expect: domain
+  source: synthetic
+- state: 'BeneficiaryRemovedAtPolicyholderRequest { policyId: PolicyId, beneficiaryId: PersonId, requestId: RequestId }'
+  expect: domain
+  source: synthetic
+- state: 'WithdrawalLimitUpdatedByRiskEngine { accountId: AccountId, newLimit: Money, riskScore: number, ruleId: RiskRuleId }'
+  expect: domain
+  source: synthetic
+- state: 'ProductAddedToCatalogueForSeason { productId: ProductId, catalogueId: CatalogueId, season: Season }'
+  expect: domain
+  source: synthetic

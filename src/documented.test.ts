@@ -26,7 +26,9 @@ import { RuleDescriptionSchema } from './checking/listing.ts'
 import { parseRule, RuleSchema, SUPPORTED_LANGUAGES } from './checking/rule.ts'
 import { SHIPPED_RULE_IDS } from './checking/rule-ids.generated.ts'
 import { FREEZE_MODES } from './freezing/index.ts'
+import { CALIBRATE_USAGE } from './cli/calibrate.ts'
 import { parseArguments } from './cli/options.ts'
+import { loadRefinements } from './refining/catalogue.ts'
 import type { AgentId } from './hook/decide.ts'
 import { AGENT_CONTRACTS, AGENTS, decide } from './hook/decide.ts'
 import { diagnose } from './hook/doctor.ts'
@@ -760,6 +762,73 @@ layer(platform)('documentation covers the source', (it) => {
       ]) {
         expect(line).toMatch(/^\S+ \(\d+:\d+\): /)
       }
+    }),
+  )
+
+  // The guide's worked example is meant to be pasted into a repository. Loaded here exactly as
+  // pasted, from the paths its first-line comments name — so a refinement the loader refuses, or a
+  // prefilter that would block the actionable messages the guide holds up as correct, fails here
+  // rather than in the first reader's terminal.
+  it.effect('the worked refinement in the guide loads as written, and its prefilter flags only vague cases', () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem
+      const path = yield* Path.Path
+      const guide = yield* fs.readFileString('docs/writing-a-refinement.md')
+      const blocks = [...guide.matchAll(/```yaml\n# (refinements\/\S+)\n([\s\S]*?)```/g)]
+      expect(blocks.map((block) => block[1])).toEqual([
+        'refinements/actionable-errors/refinement.yml',
+        'refinements/actionable-errors/examples.yml',
+      ])
+
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: 'falsestart-guide-' })
+      for (const [, file = '', body = ''] of blocks) {
+        const target = path.join(root, file)
+        yield* fs.makeDirectory(path.dirname(target), { recursive: true })
+        yield* fs.writeFileString(target, body)
+      }
+
+      const [entry] = yield* loadRefinements(path.join(root, 'refinements'))
+      const examples = entry?.examples.examples ?? []
+      const prefiltered = examples.filter((example) => entry?.refinement.prefilter?.test(example.state) === true)
+
+      expect(entry?.refinement.id).toBe('actionable-errors')
+      expect(examples.filter((example) => example.expect === 'vague')).toHaveLength(8)
+      expect(examples.filter((example) => example.expect === 'actionable')).toHaveLength(8)
+      // Some vague cases left for the model, and not one actionable case flagged by the pattern.
+      expect(prefiltered.length).toBeGreaterThan(0)
+      expect(prefiltered.length).toBeLessThan(8)
+      expect(prefiltered.every((example) => example.expect === 'vague')).toBeTruthy()
+    }).pipe(Effect.scoped),
+  )
+
+  // The README once ran `-m lev-Q5_K_M.gguf`, a file no one publishes, and `--help` ran
+  // `-hf ggml-org/lev-GGUF` labelled lev-Q8_0 — where llama-server's default quant is Q4_K_M, so a
+  // `--write` would have stored Q4 numbers under a Q8 name. Each example must download a named
+  // quant, and the label next to it must name the same one.
+  it.effect('every llama-server example downloads a named quantisation, and is labelled with it', () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem
+      const sources = [
+        { name: 'README.md', text: yield* fs.readFileString('README.md') },
+        { name: 'docs/reference.md', text: yield* fs.readFileString('docs/reference.md') },
+        { name: 'calibrate --help', text: CALIBRATE_USAGE },
+      ]
+      let examples = 0
+      for (const { name, text } of sources) {
+        const lines = text.split('\n')
+        for (const [index, line] of lines.entries()) {
+          if (!/^\s*llama-server /.test(line)) {
+            continue
+          }
+          examples += 1
+          const quant = /-hf \S+:(\S+)/.exec(line)?.[1]
+          const label = /--label (\S+)/.exec(lines[index + 1] ?? '')?.[1]
+          // The source and line ride along so a failure names which example is wrong.
+          expect({ line, name, quant }).toEqual({ line, name, quant: expect.any(String) })
+          expect({ label, name }).toEqual({ label: expect.stringContaining(quant ?? '?'), name })
+        }
+      }
+      expect(examples).toBeGreaterThanOrEqual(2)
     }),
   )
 
