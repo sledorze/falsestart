@@ -34,12 +34,19 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+          # Writes the .npmrc that reads NODE_AUTH_TOKEN below. changesets/action v1 wrote one itself
+          # from NPM_TOKEN; v2 removed that, so without this line `changeset publish` has no npm
+          # credentials and fails at the publish step — after the version PR has already merged.
+          registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
-      - uses: changesets/action@v1.9.0
+      # v2 renamed `publish` to `publish-script` and reads the GitHub token only from `github-token`:
+      # the GITHUB_TOKEN env var v1 used is ignored, and so are checkout's credentials, which
+      # `persist-credentials: false` withholds anyway.
+      - uses: changesets/action@v2.1.2
         with:
-          publish: pnpm release
+          publish-script: pnpm release
+          github-token: ${{ secrets.RELEASE_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
         env:
-          GITHUB_TOKEN: ${{ secrets.RELEASE_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           LEFTHOOK: 0
