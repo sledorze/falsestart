@@ -1,7 +1,7 @@
 {
   "refs": [
     {
-      "hash": "4cae3928a5e42219370a837d2197b9a32fbf47d4ac8bb0b9f96d6cbf1fb253dc",
+      "hash": "327c09542513c875acb1c8c8e2bc05c460caf7192e98739e855e99752c0f1f87",
       "target": ".github/workflows/ci.yml"
     },
     {
