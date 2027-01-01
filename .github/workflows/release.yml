@@ -43,7 +43,7 @@ jobs:
       # v2 renamed `publish` to `publish-script` and reads the GitHub token only from `github-token`:
       # the GITHUB_TOKEN env var v1 used is ignored, and so are checkout's credentials, which
       # `persist-credentials: false` withholds anyway.
-      - uses: changesets/action@v2.1.2
+      - uses: changesets/action@v2.2.0
         with:
           publish-script: pnpm release
           github-token: ${{ secrets.RELEASE_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
